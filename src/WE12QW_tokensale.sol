@@ -18,10 +18,10 @@ interface IERC20Mintable {
 }
 
 /**
- * @title TokenSale
+ * @title WE12QW_tokensale
  * @dev Token sale contract where users can pay with specified tokens (or ETH) to receive newly minted base tokens
  */
-contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUpgradeable, PausableUpgradeable {
+contract WE12QW_tokensale is Initializable, AccessControlUpgradeable, ReentrancyGuardUpgradeable, PausableUpgradeable {
     using SafeERC20 for IERC20;
 
     bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
@@ -118,7 +118,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
     }
 
     /**
-     * @dev Initialize the TokenSale contract
+     * @dev Initialize the WE12QW_tokensale contract
      * @param _baseToken Address of the base token to sell (must have MINTER_ROLE)
      * @param _paymentRecipient Address that receives payment tokens
      * @param _admin Admin address
@@ -132,9 +132,9 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
         __ReentrancyGuard_init();
         __Pausable_init();
 
-        require(_baseToken != address(0), "TokenSale: invalid base token");
-        require(_paymentRecipient != address(0), "TokenSale: invalid payment recipient");
-        require(_admin != address(0), "TokenSale: invalid admin");
+        require(_baseToken != address(0), "WE12QW_tokensale: invalid base token");
+        require(_paymentRecipient != address(0), "WE12QW_tokensale: invalid payment recipient");
+        require(_admin != address(0), "WE12QW_tokensale: invalid admin");
 
         baseToken = _baseToken;
         paymentRecipient = _paymentRecipient;
@@ -166,8 +166,8 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      *                        Calculation: (paymentAmount * tokensPerPayment) / 10^paymentTokenDecimals_
      */
     function addPaymentToken(address paymentToken, uint256 tokensPerPayment, uint8 paymentTokenDecimals_) external onlyRole(ADMIN_ROLE) {
-        require(tokensPerPayment > 0, "TokenSale: invalid rate");
-        require(paymentTokenDecimals_ <= 18, "TokenSale: invalid decimals");
+        require(tokensPerPayment > 0, "WE12QW_tokensale: invalid rate");
+        require(paymentTokenDecimals_ <= 18, "WE12QW_tokensale: invalid decimals");
         allowedPaymentTokens[paymentToken] = true;
         paymentTokenRates[paymentToken] = tokensPerPayment;
         paymentTokenDecimals[paymentToken] = paymentTokenDecimals_;
@@ -179,7 +179,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param paymentToken Address of the payment token to remove
      */
     function removePaymentToken(address paymentToken) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: token not allowed");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: token not allowed");
         allowedPaymentTokens[paymentToken] = false;
         paymentTokenRates[paymentToken] = 0;
         emit PaymentTokenRemoved(paymentToken);
@@ -191,8 +191,8 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param newRate New rate (base tokens per payment token)
      */
     function updatePaymentTokenRate(address paymentToken, uint256 newRate) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: token not allowed");
-        require(newRate > 0, "TokenSale: invalid rate");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: token not allowed");
+        require(newRate > 0, "WE12QW_tokensale: invalid rate");
         paymentTokenRates[paymentToken] = newRate;
         emit PaymentTokenRateUpdated(paymentToken, newRate);
     }
@@ -202,9 +202,9 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param account Address to add
      */
     function addToWhitelist(address account) external {
-        require(hasRole(ADMIN_ROLE, msg.sender) || hasRole(WHITELIST_ROLE, msg.sender), "TokenSale: must have admin or whitelist role");
-        require(account != address(0), "TokenSale: invalid account");
-        require(!whitelist[account], "TokenSale: already whitelisted");
+        require(hasRole(ADMIN_ROLE, msg.sender) || hasRole(WHITELIST_ROLE, msg.sender), "WE12QW_tokensale: must have admin or whitelist role");
+        require(account != address(0), "WE12QW_tokensale: invalid account");
+        require(!whitelist[account], "WE12QW_tokensale: already whitelisted");
         whitelist[account] = true;
         emit WhitelistAdded(account);
     }
@@ -214,8 +214,8 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param account Address to remove
      */
     function removeFromWhitelist(address account) external {
-        require(hasRole(ADMIN_ROLE, msg.sender) || hasRole(WHITELIST_ROLE, msg.sender), "TokenSale: must have admin or whitelist role");
-        require(whitelist[account], "TokenSale: not whitelisted");
+        require(hasRole(ADMIN_ROLE, msg.sender) || hasRole(WHITELIST_ROLE, msg.sender), "WE12QW_tokensale: must have admin or whitelist role");
+        require(whitelist[account], "WE12QW_tokensale: not whitelisted");
         whitelist[account] = false;
         emit WhitelistRemoved(account);
     }
@@ -234,7 +234,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param _paymentRecipient New payment recipient address
      */
     function updatePaymentRecipient(address _paymentRecipient) external onlyRole(ADMIN_ROLE) {
-        require(_paymentRecipient != address(0), "TokenSale: invalid recipient");
+        require(_paymentRecipient != address(0), "WE12QW_tokensale: invalid recipient");
         paymentRecipient = _paymentRecipient;
         emit PaymentRecipientUpdated(_paymentRecipient);
     }
@@ -275,14 +275,14 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
         address oracle,
         uint256 stalenessThreshold
     ) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
-        require(oracle != address(0), "TokenSale: invalid oracle address");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
+        require(oracle != address(0), "WE12QW_tokensale: invalid oracle address");
         
         // Verify oracle is valid by checking it has the required interface
         try AggregatorV3Interface(oracle).decimals() returns (uint8) {
             // Oracle is valid
         } catch {
-            revert("TokenSale: invalid oracle interface");
+            revert("WE12QW_tokensale: invalid oracle interface");
         }
 
         paymentTokenOracles[paymentToken] = oracle;
@@ -298,7 +298,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param paymentToken Address of the payment token
      */
     function removeOracle(address paymentToken) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
         useOracleForToken[paymentToken] = false;
         paymentTokenOracles[paymentToken] = address(0);
         emit OracleRemoved(paymentToken);
@@ -310,9 +310,9 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param useOracle Whether to use oracle (true) or manual rate (false)
      */
     function setOracleMode(address paymentToken, bool useOracle) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
         if (useOracle) {
-            require(paymentTokenOracles[paymentToken] != address(0), "TokenSale: oracle not configured");
+            require(paymentTokenOracles[paymentToken] != address(0), "WE12QW_tokensale: oracle not configured");
         }
         useOracleForToken[paymentToken] = useOracle;
         emit OracleModeUpdated(paymentToken, useOracle);
@@ -324,8 +324,8 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param newThreshold New staleness threshold in seconds
      */
     function updateStalenessThreshold(address paymentToken, uint256 newThreshold) external onlyRole(ADMIN_ROLE) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
-        require(newThreshold > 0, "TokenSale: invalid threshold");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
+        require(newThreshold > 0, "WE12QW_tokensale: invalid threshold");
         oracleStalenessThreshold[paymentToken] = newThreshold;
         emit StalenessThresholdUpdated(paymentToken, newThreshold);
     }
@@ -335,7 +335,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param newThreshold New default staleness threshold in seconds
      */
     function updateDefaultStalenessThreshold(uint256 newThreshold) external onlyRole(ADMIN_ROLE) {
-        require(newThreshold > 0, "TokenSale: invalid threshold");
+        require(newThreshold > 0, "WE12QW_tokensale: invalid threshold");
         defaultStalenessThreshold = newThreshold;
         emit DefaultStalenessThresholdUpdated(newThreshold);
     }
@@ -352,12 +352,12 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param _baseRate Base tokens per base payment token (18 decimals) - e.g., 1 * 10^18 = 1 token per base payment token
      */
     function setBaseRate(address _basePaymentToken, uint256 _baseRate) external onlyRole(ADMIN_ROLE) {
-        require(_baseRate > 0, "TokenSale: invalid base rate");
-        require(_basePaymentToken != address(0) || allowedPaymentTokens[address(0)], "TokenSale: base payment token not allowed");
+        require(_baseRate > 0, "WE12QW_tokensale: invalid base rate");
+        require(_basePaymentToken != address(0) || allowedPaymentTokens[address(0)], "WE12QW_tokensale: base payment token not allowed");
         
         // If it's not ETH (address(0)), verify it's an allowed payment token
         if (_basePaymentToken != address(0)) {
-            require(allowedPaymentTokens[_basePaymentToken], "TokenSale: base payment token not allowed");
+            require(allowedPaymentTokens[_basePaymentToken], "WE12QW_tokensale: base payment token not allowed");
         }
 
         basePaymentToken = _basePaymentToken;
@@ -370,8 +370,8 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param newBaseRate New base rate (base tokens per base payment token, 18 decimals)
      */
     function updateBaseRate(uint256 newBaseRate) external onlyRole(ADMIN_ROLE) {
-        require(newBaseRate > 0, "TokenSale: invalid base rate");
-        require(baseRate > 0, "TokenSale: base rate not configured yet"); // Check if baseRate was set (implies basePaymentToken is set)
+        require(newBaseRate > 0, "WE12QW_tokensale: invalid base rate");
+        require(baseRate > 0, "WE12QW_tokensale: base rate not configured yet"); // Check if baseRate was set (implies basePaymentToken is set)
         baseRate = newBaseRate;
         emit BaseRateUpdated(newBaseRate);
     }
@@ -381,11 +381,11 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param newBasePaymentToken New base payment token address (must be an allowed payment token)
      */
     function updateBasePaymentToken(address newBasePaymentToken) external onlyRole(ADMIN_ROLE) {
-        require(newBasePaymentToken != address(0) || allowedPaymentTokens[address(0)], "TokenSale: invalid base payment token");
+        require(newBasePaymentToken != address(0) || allowedPaymentTokens[address(0)], "WE12QW_tokensale: invalid base payment token");
         
         // If it's not ETH, verify it's an allowed payment token
         if (newBasePaymentToken != address(0)) {
-            require(allowedPaymentTokens[newBasePaymentToken], "TokenSale: base payment token not allowed");
+            require(allowedPaymentTokens[newBasePaymentToken], "WE12QW_tokensale: base payment token not allowed");
         }
 
         basePaymentToken = newBasePaymentToken;
@@ -411,7 +411,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
     ) external onlyRole(ADMIN_ROLE) {
         // Validate time window if both are set
         if (_saleStartTime > 0 && _saleEndTime > 0) {
-            require(_saleStartTime < _saleEndTime, "TokenSale: invalid time window");
+            require(_saleStartTime < _saleEndTime, "WE12QW_tokensale: invalid time window");
         }
 
         hardCap = _hardCap;
@@ -456,7 +456,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param _maxPurchase Maximum tokens this user can purchase (0 = use global limit)
      */
     function setMaxPurchaseForUser(address user, uint256 _maxPurchase) external onlyRole(ADMIN_ROLE) {
-        require(user != address(0), "TokenSale: invalid user");
+        require(user != address(0), "WE12QW_tokensale: invalid user");
         maxPurchasePerUserMapping[user] = _maxPurchase;
         emit MaxPurchasePerUserSet(user, _maxPurchase);
     }
@@ -468,7 +468,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      */
     function setSaleTimeWindow(uint256 _saleStartTime, uint256 _saleEndTime) external onlyRole(ADMIN_ROLE) {
         if (_saleStartTime > 0 && _saleEndTime > 0) {
-            require(_saleStartTime < _saleEndTime, "TokenSale: invalid time window");
+            require(_saleStartTime < _saleEndTime, "WE12QW_tokensale: invalid time window");
         }
         saleStartTime = _saleStartTime;
         saleEndTime = _saleEndTime;
@@ -482,24 +482,24 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @param amount Amount to withdraw (0 = withdraw all for this token)
      */
     function emergencyWithdraw(address token, address recipient, uint256 amount) external onlyRole(ADMIN_ROLE) {
-        require(recipient != address(0), "TokenSale: invalid recipient");
+        require(recipient != address(0), "WE12QW_tokensale: invalid recipient");
         
         if (token == address(0)) {
             // Withdraw ETH
             uint256 balance = address(this).balance;
             uint256 withdrawAmount = amount == 0 ? balance : amount;
-            require(withdrawAmount > 0, "TokenSale: no ETH to withdraw");
-            require(withdrawAmount <= balance, "TokenSale: insufficient ETH balance");
+            require(withdrawAmount > 0, "WE12QW_tokensale: no ETH to withdraw");
+            require(withdrawAmount <= balance, "WE12QW_tokensale: insufficient ETH balance");
             
             (bool sent, ) = recipient.call{value: withdrawAmount}("");
-            require(sent, "TokenSale: ETH withdrawal failed");
+            require(sent, "WE12QW_tokensale: ETH withdrawal failed");
             emit EmergencyWithdrawal(address(0), recipient, withdrawAmount);
         } else {
             // Withdraw ERC20 token
             uint256 balance = IERC20(token).balanceOf(address(this));
             uint256 withdrawAmount = amount == 0 ? balance : amount;
-            require(withdrawAmount > 0, "TokenSale: no tokens to withdraw");
-            require(withdrawAmount <= balance, "TokenSale: insufficient token balance");
+            require(withdrawAmount > 0, "WE12QW_tokensale: no tokens to withdraw");
+            require(withdrawAmount <= balance, "WE12QW_tokensale: insufficient token balance");
             
             IERC20(token).safeTransfer(recipient, withdrawAmount);
             emit EmergencyWithdrawal(token, recipient, withdrawAmount);
@@ -554,38 +554,38 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      */
     function _getOracleRateInternal(address paymentToken) external view returns (uint256 rate) {
         // Validate base rate configuration
-        require(baseRate > 0, "TokenSale: base rate not set");
+        require(baseRate > 0, "WE12QW_tokensale: base rate not set");
         // Note: basePaymentToken can be address(0) for ETH, which is valid
         
         // Get payment token oracle
         address paymentTokenOracle = paymentTokenOracles[paymentToken];
-        require(paymentTokenOracle != address(0), "TokenSale: payment token oracle not configured");
+        require(paymentTokenOracle != address(0), "WE12QW_tokensale: payment token oracle not configured");
         
         // Get base payment token oracle (required to convert paymentToken to basePaymentToken)
         address basePaymentTokenOracle = paymentTokenOracles[basePaymentToken];
-        require(basePaymentTokenOracle != address(0), "TokenSale: base payment token oracle not configured");
+        require(basePaymentTokenOracle != address(0), "WE12QW_tokensale: base payment token oracle not configured");
         
         // Get payment token price (e.g., ETH/USD)
         AggregatorV3Interface paymentTokenPriceFeed = AggregatorV3Interface(paymentTokenOracle);
         (, int256 paymentTokenPrice, , uint256 paymentUpdatedAt, ) = paymentTokenPriceFeed.latestRoundData();
         
         // Validate payment token price data
-        require(paymentTokenPrice > 0, "TokenSale: invalid payment token price");
-        require(paymentUpdatedAt > 0, "TokenSale: payment token price not updated");
+        require(paymentTokenPrice > 0, "WE12QW_tokensale: invalid payment token price");
+        require(paymentUpdatedAt > 0, "WE12QW_tokensale: payment token price not updated");
         
         // Get base payment token price (e.g., EUR/USD)
         AggregatorV3Interface basePaymentTokenPriceFeed = AggregatorV3Interface(basePaymentTokenOracle);
         (, int256 basePaymentTokenPrice, , uint256 baseUpdatedAt, ) = basePaymentTokenPriceFeed.latestRoundData();
         
         // Validate base payment token price data
-        require(basePaymentTokenPrice > 0, "TokenSale: invalid base payment token price");
-        require(baseUpdatedAt > 0, "TokenSale: base payment token price not updated");
+        require(basePaymentTokenPrice > 0, "WE12QW_tokensale: invalid base payment token price");
+        require(baseUpdatedAt > 0, "WE12QW_tokensale: base payment token price not updated");
         
         // Check staleness for both oracles
         uint256 stalenessThreshold = oracleStalenessThreshold[paymentToken];
         if (stalenessThreshold == 0) stalenessThreshold = defaultStalenessThreshold;
-        require(block.timestamp - paymentUpdatedAt <= stalenessThreshold, "TokenSale: payment token price too stale");
-        require(block.timestamp - baseUpdatedAt <= stalenessThreshold, "TokenSale: base payment token price too stale");
+        require(block.timestamp - paymentUpdatedAt <= stalenessThreshold, "WE12QW_tokensale: payment token price too stale");
+        require(block.timestamp - baseUpdatedAt <= stalenessThreshold, "WE12QW_tokensale: base payment token price too stale");
         
         // Get decimals and normalize prices to 18 decimals
         uint8 paymentTokenOracleDecimals = paymentTokenPriceFeed.decimals();
@@ -610,7 +610,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
         // This gives us: tokens per paymentToken = (tokens per basePaymentToken) * (paymentToken / basePaymentToken)
         rate = (baseRate * normalizedPaymentPrice) / normalizedBasePrice;
         
-        require(rate > 0, "TokenSale: invalid rate calculation");
+        require(rate > 0, "WE12QW_tokensale: invalid rate calculation");
         
         return rate;
     }
@@ -631,25 +631,25 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
     ) external nonReentrant whenNotPaused returns (uint256 baseTokensReceived) {
         // Check whitelist requirement
         if (requireWhitelist) {
-            require(whitelist[msg.sender], "TokenSale: not whitelisted");
+            require(whitelist[msg.sender], "WE12QW_tokensale: not whitelisted");
         }
 
         // Validate payment token
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
-        require(paymentToken != address(0), "TokenSale: use purchaseWithETH for ETH");
-        require(paymentAmount > 0, "TokenSale: invalid payment amount");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
+        require(paymentToken != address(0), "WE12QW_tokensale: use purchaseWithETH for ETH");
+        require(paymentAmount > 0, "WE12QW_tokensale: invalid payment amount");
 
         // Validate sale time window
         if (saleStartTime > 0) {
-            require(block.timestamp >= saleStartTime, "TokenSale: sale not started");
+            require(block.timestamp >= saleStartTime, "WE12QW_tokensale: sale not started");
         }
         if (saleEndTime > 0) {
-            require(block.timestamp <= saleEndTime, "TokenSale: sale ended");
+            require(block.timestamp <= saleEndTime, "WE12QW_tokensale: sale ended");
         }
 
         // Validate orderId (if provided, must not be used before)
         if (orderId != bytes32(0)) {
-            require(!usedOrderIds[orderId], "TokenSale: orderId already used");
+            require(!usedOrderIds[orderId], "WE12QW_tokensale: orderId already used");
             usedOrderIds[orderId] = true;
         }
 
@@ -659,16 +659,16 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
         // Calculation: (paymentAmount * rate) / 10^decimals
         baseTokensReceived = (paymentAmount * rate) / (10 ** decimals);
 
-        require(baseTokensReceived > 0, "TokenSale: insufficient payment");
+        require(baseTokensReceived > 0, "WE12QW_tokensale: insufficient payment");
 
         // Validate minimum purchase amount
         if (minPurchaseAmount > 0) {
-            require(baseTokensReceived >= minPurchaseAmount, "TokenSale: purchase below minimum");
+            require(baseTokensReceived >= minPurchaseAmount, "WE12QW_tokensale: purchase below minimum");
         }
 
         // Validate hard cap (check against total supply including pre-minted tokens)
         if (hardCap > 0) {
-            require(IERC20(baseToken).totalSupply() + baseTokensReceived <= hardCap, "TokenSale: hard cap exceeded");
+            require(IERC20(baseToken).totalSupply() + baseTokensReceived <= hardCap, "WE12QW_tokensale: hard cap exceeded");
         }
 
         // Validate user purchase limits (check against actual balance including tokens from other sources)
@@ -677,7 +677,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
             userMaxPurchase = maxPurchasePerUser;
         }
         if (userMaxPurchase > 0) {
-            require(IERC20(baseToken).balanceOf(msg.sender) + baseTokensReceived <= userMaxPurchase, "TokenSale: user purchase limit exceeded");
+            require(IERC20(baseToken).balanceOf(msg.sender) + baseTokensReceived <= userMaxPurchase, "WE12QW_tokensale: user purchase limit exceeded");
         }
 
         // Transfer payment token from buyer
@@ -706,24 +706,24 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
     function purchaseWithETH(bytes32 orderId) external payable nonReentrant whenNotPaused returns (uint256 baseTokensReceived) {
         // Check whitelist requirement
         if (requireWhitelist) {
-            require(whitelist[msg.sender], "TokenSale: not whitelisted");
+            require(whitelist[msg.sender], "WE12QW_tokensale: not whitelisted");
         }
 
         // Validate ETH payment
-        require(allowedPaymentTokens[address(0)], "TokenSale: ETH not allowed");
-        require(msg.value > 0, "TokenSale: invalid payment amount");
+        require(allowedPaymentTokens[address(0)], "WE12QW_tokensale: ETH not allowed");
+        require(msg.value > 0, "WE12QW_tokensale: invalid payment amount");
 
         // Validate sale time window
         if (saleStartTime > 0) {
-            require(block.timestamp >= saleStartTime, "TokenSale: sale not started");
+            require(block.timestamp >= saleStartTime, "WE12QW_tokensale: sale not started");
         }
         if (saleEndTime > 0) {
-            require(block.timestamp <= saleEndTime, "TokenSale: sale ended");
+            require(block.timestamp <= saleEndTime, "WE12QW_tokensale: sale ended");
         }
 
         // Validate orderId (if provided, must not be used before)
         if (orderId != bytes32(0)) {
-            require(!usedOrderIds[orderId], "TokenSale: orderId already used");
+            require(!usedOrderIds[orderId], "WE12QW_tokensale: orderId already used");
             usedOrderIds[orderId] = true;
         }
 
@@ -732,16 +732,16 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
         // Should be 18 for ETH
         baseTokensReceived = (msg.value * rate) / (10 ** decimals);
 
-        require(baseTokensReceived > 0, "TokenSale: insufficient payment");
+        require(baseTokensReceived > 0, "WE12QW_tokensale: insufficient payment");
 
         // Validate minimum purchase amount
         if (minPurchaseAmount > 0) {
-            require(baseTokensReceived >= minPurchaseAmount, "TokenSale: purchase below minimum");
+            require(baseTokensReceived >= minPurchaseAmount, "WE12QW_tokensale: purchase below minimum");
         }
 
         // Validate hard cap (check against total supply including pre-minted tokens)
         if (hardCap > 0) {
-            require(IERC20(baseToken).totalSupply() + baseTokensReceived <= hardCap, "TokenSale: hard cap exceeded");
+            require(IERC20(baseToken).totalSupply() + baseTokensReceived <= hardCap, "WE12QW_tokensale: hard cap exceeded");
         }
 
         // Validate user purchase limits (check against actual balance including tokens from other sources)
@@ -750,12 +750,12 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
             userMaxPurchase = maxPurchasePerUser;
         }
         if (userMaxPurchase > 0) {
-            require(IERC20(baseToken).balanceOf(msg.sender) + baseTokensReceived <= userMaxPurchase, "TokenSale: user purchase limit exceeded");
+            require(IERC20(baseToken).balanceOf(msg.sender) + baseTokensReceived <= userMaxPurchase, "WE12QW_tokensale: user purchase limit exceeded");
         }
 
         // Transfer ETH to payment recipient
         (bool sent, ) = paymentRecipient.call{value: msg.value}("");
-        require(sent, "TokenSale: ETH transfer failed");
+        require(sent, "WE12QW_tokensale: ETH transfer failed");
 
         // Mint base tokens to buyer
         IERC20Mintable(baseToken).mint(msg.sender, baseTokensReceived);
@@ -779,7 +779,7 @@ contract TokenSale is Initializable, AccessControlUpgradeable, ReentrancyGuardUp
      * @return baseTokens Amount of base tokens that would be received (with 18 decimals)
      */
     function calculateTokens(address paymentToken, uint256 paymentAmount) external view returns (uint256 baseTokens) {
-        require(allowedPaymentTokens[paymentToken], "TokenSale: payment token not allowed");
+        require(allowedPaymentTokens[paymentToken], "WE12QW_tokensale: payment token not allowed");
         (uint256 rate, uint8 decimals) = getRate(paymentToken);
         baseTokens = (paymentAmount * rate) / (10 ** decimals);
     }
